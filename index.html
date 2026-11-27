@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CommuCRM — учебный проект для управления рассылками, шаблонами и сегментами.">
+    <title>CommuCRM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Перейти к основному контенту</a>
+    <div id="nav-overlay" class="nav-overlay" hidden></div>
+
+    <div class="layout">
+        <aside class="sidebar" aria-label="Меню разделов">
+            <div class="logo">Commu<span>CRM</span></div>
+            <nav class="nav" role="tablist" aria-label="Навигация">
+                <button type="button" role="tab" id="tab-dashboard" class="nav-link active" aria-selected="true" aria-controls="dashboard" data-section="dashboard">Обзор</button>
+                <button type="button" role="tab" id="tab-campaigns" class="nav-link" aria-selected="false" aria-controls="campaigns" tabindex="-1" data-section="campaigns">Рассылки</button>
+                <button type="button" role="tab" id="tab-templates" class="nav-link" aria-selected="false" aria-controls="templates" tabindex="-1" data-section="templates">Шаблоны</button>
+                <button type="button" role="tab" id="tab-segments" class="nav-link" aria-selected="false" aria-controls="segments" tabindex="-1" data-section="segments">Сегменты</button>
+            </nav>
+        </aside>
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="burger-btn" class="burger-btn" aria-expanded="false">
+                        <span aria-hidden="true">☰</span>
+                        <span class="sr-only">Открыть меню</span>
+                    </button>
+                    <label for="search-input" class="sr-only">Поиск по рассылкам</label>
+                    <input type="search" id="search-input" class="input" placeholder="Поиск...">
+                </div>
+
+                <div class="topbar-right">
+                    <div class="theme-switcher" role="group" aria-label="Тема оформления">
+                        <button type="button" class="theme-btn is-active" data-theme-value="light">Светлая</button>
+                        <button type="button" class="theme-btn" data-theme-value="dark">Тёмная</button>
+                        <button type="button" class="theme-btn" data-theme-value="corporate">Синяя</button>
+                    </div>
+                    <label class="color-label" for="accent-picker">
+                        <span>Цвет:</span>
+                        <input type="color" id="accent-picker" value="#5146d6">
+                    </label>
+                    <button type="button" id="create-campaign" class="btn btn-primary">+ Создать</button>
+                </div>
+            </header>
+
+            <main id="main-content" class="content" tabindex="-1">
+                <section id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+                    <h1>Обзор системы</h1>
+                    <p class="subtitle">Статистика и последние рассылки</p>
+                    <div id="stats-list" class="stats-grid"></div>
+                    <div class="panel">
+                        <h2>Последние рассылки</h2>
+                        <div id="dashboard-skeleton" class="skeleton-box" aria-hidden="true">
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                        </div>
+                        <div id="dashboard-table-wrap" class="table-wrap" hidden>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Название</th><th>Статус</th><th>Дата</th><th>Аудитория</th><th class="number">Отправлено</th><th class="number">Открытия</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="campaign-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="campaigns" role="tabpanel" aria-labelledby="tab-campaigns" hidden>
+                    <h1>Все рассылки</h1>
+                    <p class="subtitle">Фильтры, сортировка и переключение вида</p>
+                    <div class="panel">
+                        <div class="filters-row">
+                            <label for="filter-search" class="sr-only">Поиск по названию</label>
+                            <input type="search" id="filter-search" class="input" placeholder="Название рассылки...">
+                            <label for="filter-audience" class="sr-only">Сегмент</label>
+                            <select id="filter-audience" class="input"><option value="all">Все сегменты</option></select>
+                            <button type="button" id="reset-filters" class="btn">Сбросить</button>
+                        </div>
+                        <div class="filters-row">
+                            <div class="checkbox-group">
+                                <span>Статус:</span>
+                                <label><input type="checkbox" class="status-checkbox" value="Отправлена" checked> Отправлена</label>
+                                <label><input type="checkbox" class="status-checkbox" value="Запланирована" checked> Запланирована</label>
+                                <label><input type="checkbox" class="status-checkbox" value="Черновик" checked> Черновик</label>
+                            </div>
+                            <div class="view-switch">
+                                <span>Вид:</span>
+                                <label><input type="radio" name="view-mode" value="table" checked> Таблица</label>
+                                <label><input type="radio" name="view-mode" value="cards"> Карточки</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="campaigns-table-panel" class="panel">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" tabindex="0" data-sort="title">Название ↕</th>
+                                        <th class="sortable" tabindex="0" data-sort="status">Статус ↕</th>
+                                        <th class="sortable" tabindex="0" data-sort="date">Дата ↕</th>
+                                        <th>Аудитория</th>
+                                        <th class="sortable number" tabindex="0" data-sort="sent">Отправлено ↕</th>
+                                        <th class="sortable number" tabindex="0" data-sort="opened">Открытия ↕</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="campaign-table-body-copy"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="campaigns-cards-grid" class="cards-grid" hidden></div>
+                </section>
+
+                <section id="templates" role="tabpanel" aria-labelledby="tab-templates" hidden>
+                    <h1>Шаблоны писем</h1>
+                    <p class="subtitle">Готовые шаблоны для рассылок</p>
+                    <div id="template-list" class="cards-grid"></div>
+                </section>
+
+                <section id="segments" role="tabpanel" aria-labelledby="tab-segments" hidden>
+                    <h1>Сегменты аудитории</h1>
+                    <p class="subtitle">Группы клиентов</p>
+                    <div id="segment-list" class="cards-grid"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <dialog id="campaign-modal" class="modal" aria-labelledby="create-modal-title">
+        <form id="campaign-form" class="modal-box" novalidate>
+            <div class="modal-header">
+                <h2 id="create-modal-title" class="modal-title">Новая рассылка</h2>
+                <button type="button" class="close-btn" data-close-modal>
+                    <span aria-hidden="true">✕</span>
+                    <span class="sr-only">Закрыть окно</span>
+                </button>
+            </div>
+            <div class="form-group">
+                <label for="field-title">Название *</label>
+                <input type="text" id="field-title" name="title" class="input" placeholder="Минимум 3 символа">
+                <span id="err-title" class="error-text" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+                <label for="field-email">Email для теста *</label>
+                <input type="email" id="field-email" name="email" class="input" placeholder="name@example.ru">
+                <span id="err-email" class="error-text" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+                <label for="audience-select">Сегмент</label>
+                <select name="audience" id="audience-select" class="input"></select>
+            </div>
+            <div class="form-group">
+                <label for="field-status">Статус</label>
+                <select id="field-status" name="status" class="input">
+                    <option value="Черновик">Черновик</option>
+                    <option value="Запланирована">Запланирована</option>
+                    <option value="Отправлена">Отправлена</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="field-date">Дата</label>
+                <input type="date" id="field-date" name="date" class="input">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" data-close-modal>Отмена</button>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="detail-modal" class="modal" aria-labelledby="detail-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="detail-modal-title" class="modal-title">Детали</h2>
+                <button type="button" class="close-btn" data-close-modal>
+                    <span aria-hidden="true">✕</span>
+                    <span class="sr-only">Закрыть окно</span>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="detail-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close-modal>Закрыть</button>
+            </div>
+        </div>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
